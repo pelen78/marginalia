@@ -35,7 +35,7 @@
       marks: ['Maya', 'Victor Hanoverian', 'Brandon Eddison'],
       datos: [['Género', 'Thriller psicológico'], ['Publicación', '2016'], ['Serie', 'El coleccionista, 1'], ['Voces', 'Maya · el FBI'], ['Estructura', 'Interrogatorio + recuerdos']],
       people: 5,
-      prev: { author: 'Mel Robbins', color: '#514454' },
+      prev: { author: 'Thomas Erikson', color: '#2f3640' },
       next: { author: 'Matt Haig', color: '#1f2a44' }
     },
     'la-biblioteca-de-la-medianoche': {
@@ -74,6 +74,15 @@
       marks: ['“déjalos”', '“déjame”'],
       datos: [['Género', 'Desarrollo personal'], ['Publicación', '2024'], ['Autora', 'Mel Robbins'], ['Idea clave', 'Déjalos + Déjame'], ['Estructura', '20 capítulos']],
       prev: { author: 'Adam Grant', color: '#2e4a5c' },
+      next: { author: 'Thomas Erikson', color: '#2f3640' }
+    },
+    'rodeados-de-idiotas': {
+      ficha: 19, cat: 'Relaciones',
+      img: 'assets/novedades/rodeados-de-idiotas.jpg', cap: 'fig. 1: cuatro colores, una conversación', why: '¿y si solo son distintos?',
+      lede: 'El experto en comunicación Thomas Erikson sostiene que las personas que nos parecen difíciles casi nunca son idiotas: simplemente se comunican distinto. Las agrupa en cuatro colores, rojo, amarillo, verde y azul, y explica cómo reconocer cada estilo y cómo hablarle a cada uno para que te entienda.',
+      marks: ['cuatro colores'],
+      datos: [['Género', 'Comunicación y psicología'], ['Publicación', '2014'], ['Autor', 'Thomas Erikson'], ['Idea clave', 'Cuatro colores, cuatro estilos'], ['Estructura', '21 capítulos']],
+      prev: { author: 'Mel Robbins', color: '#514454' },
       next: { author: 'Dot Hutchison', color: '#1d463d' }
     },
     'el-sutil-arte-de-que-te-importe-un-carajo': {
