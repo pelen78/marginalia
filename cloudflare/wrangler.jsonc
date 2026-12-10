@@ -10,6 +10,8 @@
     "database_name": "mymarginalia-feedback",
     "database_id": "747d935c-3356-4460-9747-c8697d1d7857"
   }],
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["*/10 * * * *"] },
   "ratelimits": [{
     "name": "LIMITE",
     "namespace_id": "826051",
