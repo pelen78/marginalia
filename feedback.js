@@ -68,18 +68,11 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const data = new FormData();
-      data.append('message', text);
-      data.append('_subject', isSuggestion ? 'Marginalia · Sugerencia de libro' : `Marginalia · ${book}`);
-      data.append('app', 'Marginalia');
-      data.append('tipo', isSuggestion ? 'Sugerencia de libro' : 'Comentario sobre una guía');
-      if (!isSuggestion) data.append('libro', book);
-      data.append('pagina', location.origin + location.pathname);
-      const response = await fetch('https://formspree.io/f/mrelklpw', {
-        method: 'POST', body: data,
-        headers: { Accept: 'application/json' }, signal: controller.signal
+      const response = await fetch('https://comentarios.mymarginalia.net/enviar', {
+        method: 'POST', signal: controller.signal, headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo: isSuggestion ? 'sugerencia' : 'comentario', mensaje: text, libro: book, pagina: location.pathname })
       });
-      if (!response.ok) throw new Error('submission-failed');
+      if (response.status !== 201 || (await response.json()).ok !== true) throw new Error('submission-failed');
       sent = true;
       form.reset();
       form.hidden = true;

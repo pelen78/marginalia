@@ -1389,14 +1389,11 @@ slip.addEventListener('submit',async e=>{
   slipSend.disabled=true; slipStatus.textContent='Enviando…';
   const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),15000);
   try{
-    const data=new FormData();
-    data.append('message',`Título: ${title}${author?`\nAutor: ${author}`:''}`);
-    data.append('_subject','Marginalia · Sugerencia de libro');
-    data.append('app','Marginalia'); data.append('tipo','Sugerencia de libro');
-    data.append('titulo',title); if(author) data.append('autor',author);
-    data.append('pagina',location.origin+location.pathname);
-    const r=await fetch('https://formspree.io/f/mrelklpw',{method:'POST',body:data,headers:{Accept:'application/json'},signal:ctrl.signal});
-    if(!r.ok) throw new Error('fail');
+    const r=await fetch('https://comentarios.mymarginalia.net/enviar',{
+      method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,
+      body:JSON.stringify({tipo:'sugerencia',mensaje:title,titulo:title,autor:author,pagina:location.pathname})
+    });
+    if(r.status!==201 || (await r.json()).ok!==true) throw new Error('fail');
     slip.reset(); slipStatus.textContent=`¡Gracias! Recibí tu sugerencia: «${title}».`;
   }catch(_){ slipStatus.textContent='No pude confirmar el envío. Tu texto sigue aquí; inténtalo otra vez.'; }
   finally{ clearTimeout(t); slipSend.disabled=false; }
