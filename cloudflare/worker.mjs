@@ -17,8 +17,35 @@ async function readJson(request) {
   return JSON.parse(text + decoder.decode());
 }
 
+// El registro se reserva antes de enviar para que el cron y el formulario no lo envíen a la vez.
+export async function enviarAviso(env, id) {
+  const reservado = await env.DB.prepare(
+    "UPDATE avisos SET disponible=unixepoch()+600, intentos=intentos+1 WHERE mensaje_id=? AND aceptado_utc IS NULL AND disponible<=unixepoch() RETURNING intentos"
+  ).bind(id).first();
+  if (!reservado) return;
+  try {
+    const m = await env.DB.prepare('SELECT * FROM mensajes WHERE id=?').bind(id).first();
+    const tipo = m.tipo === 'sugerencia' ? 'Sugerencia de libro' : 'Comentario sobre una guía';
+    const text = [m.mensaje, m.autor && 'Autor: ' + m.autor, m.libro && 'Guía: ' + m.libro,
+      'Página: https://mymarginalia.net' + m.pagina].filter(Boolean).join('\n\n');
+    const result = await env.EMAIL.send({ to: env.DESTINO_AVISOS, from: 'biblioteca@avisos.mymarginalia.net',
+      subject: 'MyMarginalia · ' + tipo, text });
+    await env.DB.prepare('UPDATE avisos SET aceptado_utc=CURRENT_TIMESTAMP, referencia=?, ultimo_error=NULL WHERE mensaje_id=?')
+      .bind(result?.messageId || null, id).run();
+  } catch (error) {
+    const delay = Math.min(86400, 600 * 2 ** Math.min(8, reservado.intentos - 1));
+    const code = typeof error?.code === 'string' ? error.code.slice(0, 80) : 'envio_fallido';
+    await env.DB.prepare('UPDATE avisos SET disponible=unixepoch()+?, ultimo_error=? WHERE mensaje_id=?')
+      .bind(delay, code, id).run();
+  }
+}
+
 export default {
-  async fetch(request, env) {
+  async scheduled(_event, env) {
+    const { results } = await env.DB.prepare('SELECT mensaje_id FROM avisos WHERE aceptado_utc IS NULL AND disponible<=unixepoch() ORDER BY disponible, mensaje_id LIMIT 20').all();
+    for (const { mensaje_id } of results) await enviarAviso(env, mensaje_id);
+  },
+  async fetch(request, env, ctx) {
     const origin = request.headers.get('Origin');
     const headers = { 'Cache-Control': 'no-store', 'Vary': 'Origin' };
     const reply = (status, ok = false) => Response.json({ ok }, { status, headers });
@@ -50,7 +77,9 @@ export default {
       const result = await env.DB.prepare(
         'INSERT INTO mensajes (tipo, mensaje, titulo, autor, libro, pagina) VALUES (?, ?, ?, ?, ?, ?)'
       ).bind(data.tipo, mensaje, titulo, autor, libro, pagina).run();
-      return result.success ? reply(201, true) : reply(503);
+      if (!result.success) return reply(503);
+      ctx.waitUntil(enviarAviso(env, result.meta.last_row_id));
+      return reply(201, true);
     } catch { return reply(503); }
   }
 };

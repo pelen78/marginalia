@@ -22,3 +22,13 @@ npx wrangler deploy --config cloudflare/wrangler.jsonc
 ```
 
 La tabla conserva los mensajes entre despliegues. El Worker limita los envíos por IP sin guardar la dirección en la tabla. Los mensajes anteriores a la migración permanecen con el proveedor original.
+
+## Avisos por correo
+
+Cada mensaje genera un aviso privado. Cloudflare Email Service lo envía desde `biblioteca@avisos.mymarginalia.net` al destino guardado en el secreto `DESTINO_AVISOS`. Para cambiar el destino usa `npx wrangler secret put DESTINO_AVISOS --config cloudflare/wrangler.jsonc`. Si falla el correo, el mensaje sigue en D1 y el Worker reintenta el aviso con intervalos crecientes. Para consultar su estado:
+
+```sql
+SELECT mensaje_id, intentos, aceptado_utc, ultimo_error FROM avisos ORDER BY mensaje_id DESC LIMIT 100;
+```
+
+La aceptación indica que el servicio de envío recibió el correo. La entrega final se consulta en el registro de actividad de Cloudflare Email Service.
