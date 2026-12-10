@@ -25,7 +25,7 @@ La tabla conserva los mensajes entre despliegues. El Worker limita los envíos p
 
 ## Avisos por correo
 
-Cada mensaje genera un aviso privado. Cloudflare Email Service lo envía desde `biblioteca@avisos.mymarginalia.net` al destino guardado en el secreto `DESTINO_AVISOS`. Para cambiar el destino usa `npx wrangler secret put DESTINO_AVISOS --config cloudflare/wrangler.jsonc`. Si falla el correo, el mensaje sigue en D1 y el Worker reintenta el aviso con intervalos crecientes. Para consultar su estado:
+Cada mensaje genera un aviso privado con el remitente visible **MyMarginalia** y el asunto **[MyMarginalia] Feedback**. Cloudflare Email Service lo envía desde `biblioteca@avisos.mymarginalia.net` al destino guardado en el secreto `DESTINO_AVISOS`. Para cambiar el destino usa `npx wrangler secret put DESTINO_AVISOS --config cloudflare/wrangler.jsonc`. Si falla el correo, el mensaje sigue en D1 y el Worker reintenta el aviso con intervalos crecientes. Para consultar su estado:
 
 ```sql
 SELECT mensaje_id, intentos, aceptado_utc, ultimo_error FROM avisos ORDER BY mensaje_id DESC LIMIT 100;

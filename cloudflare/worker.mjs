@@ -26,10 +26,11 @@ export async function enviarAviso(env, id) {
   try {
     const m = await env.DB.prepare('SELECT * FROM mensajes WHERE id=?').bind(id).first();
     const tipo = m.tipo === 'sugerencia' ? 'Sugerencia de libro' : 'Comentario sobre una guía';
-    const text = [m.mensaje, m.autor && 'Autor: ' + m.autor, m.libro && 'Guía: ' + m.libro,
+    const text = ['Project: MyMarginalia\nSite: https://mymarginalia.net', m.mensaje,
+      'Tipo: ' + tipo, m.autor && 'Autor: ' + m.autor, m.libro && 'Guía: ' + m.libro,
       'Página: https://mymarginalia.net' + m.pagina].filter(Boolean).join('\n\n');
-    const result = await env.EMAIL.send({ to: env.DESTINO_AVISOS, from: 'biblioteca@avisos.mymarginalia.net',
-      subject: 'MyMarginalia · ' + tipo, text });
+    const result = await env.EMAIL.send({ to: env.DESTINO_AVISOS, from: { name: 'MyMarginalia', email: 'biblioteca@avisos.mymarginalia.net' },
+      subject: '[MyMarginalia] Feedback', text });
     await env.DB.prepare('UPDATE avisos SET aceptado_utc=CURRENT_TIMESTAMP, referencia=?, ultimo_error=NULL WHERE mensaje_id=?')
       .bind(result?.messageId || null, id).run();
   } catch (error) {

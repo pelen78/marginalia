@@ -82,3 +82,15 @@ test('avisa al destino configurado y conserva el aviso si falla el correo', asyn
   assert.equal(emails.length, 2);
   assert.equal(sqlite.prepare('SELECT referencia FROM avisos WHERE mensaje_id=2').get().referencia,'test');
 });
+
+test('las tres variantes muestran MyMarginalia y el asunto de feedback en el correo', async () => {
+  const { send, tasks, emails } = fixture();
+  for (const sample of samples) await send(sample);
+  await Promise.all(tasks);
+  assert.equal(emails.length, samples.length);
+  for (const [i, mail] of emails.entries()) {
+    assert.deepEqual(mail.from, { name: 'MyMarginalia', email: 'biblioteca@avisos.mymarginalia.net' });
+    assert.equal(mail.subject, '[MyMarginalia] Feedback');
+    assert.ok(mail.text.startsWith('Project: MyMarginalia\nSite: https://mymarginalia.net\n\n' + samples[i].mensaje));
+  }
+});
